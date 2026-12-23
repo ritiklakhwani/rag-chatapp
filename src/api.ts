@@ -1,21 +1,40 @@
 // Everything the browser sends to the backend lives in this file.
 // Each function below gets connected to Supabase; the TODOs mark what is left to build.
+import { createClient } from "@supabase/supabase-js";
 
-export type Doc = { id: number; title: string; chunks: number }
-export type Source = { title: string; content: string; similarity: number }
-export type ChatReply = { answer: string; sources: Source[] }
+const supabase = createClient(
+  import.meta.env.VITE_SUPABASE_URL,
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+);
+
+export type Doc = { id: number; title: string; chunks: number };
+export type Source = { title: string; content: string; similarity: number };
+export type ChatReply = { answer: string; sources: Source[] };
 
 // TODO: read the documents, with how many chunks each one has, from the `documents` table
 export async function listDocuments(): Promise<Doc[]> {
-  return []
+  const { data } = await supabase
+    .from("documents")
+    .select("id, title, document_chunks(count)")
+    .order("id");
+
+  return (data ?? []).map((d) => ({
+    id: d.id,
+    title: d.title,
+    chunks: d.document_chunks[0]?.count ?? 0,
+  }));
 }
 
 // TODO: send the file's name and text to the `ingest` Edge Function
 export async function uploadDocument(file: File): Promise<void> {
-  throw new Error(`Can't upload ${file.name} yet: the app isn't connected to Supabase`)
+  throw new Error(
+    `Can't upload ${file.name} yet: the app isn't connected to Supabase`,
+  );
 }
 
 // TODO: send the question to the `chat` Edge Function. It returns { answer, sources }.
 export async function askQuestion(question: string): Promise<ChatReply> {
-  throw new Error(`Can't answer "${question}" yet: the app isn't connected to Supabase`)
+  throw new Error(
+    `Can't answer "${question}" yet: the app isn't connected to Supabase`,
+  );
 }
