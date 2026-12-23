@@ -27,9 +27,10 @@ export async function listDocuments(): Promise<Doc[]> {
 
 // TODO: send the file's name and text to the `ingest` Edge Function
 export async function uploadDocument(file: File): Promise<void> {
-  throw new Error(
-    `Can't upload ${file.name} yet: the app isn't connected to Supabase`,
-  );
+  const { error } = await supabase.functions.invoke("ingest", {
+    body: { title: file.name, content: await file.text() },
+  });
+  if (error) throw error;
 }
 
 // TODO: send the question to the `chat` Edge Function. It returns { answer, sources }.
