@@ -35,7 +35,10 @@ export async function uploadDocument(file: File): Promise<void> {
 
 // TODO: send the question to the `chat` Edge Function. It returns { answer, sources }.
 export async function askQuestion(question: string): Promise<ChatReply> {
-  throw new Error(
-    `Can't answer "${question}" yet: the app isn't connected to Supabase`,
-  );
+ const { data, error } = await supabase.functions.invoke('chat', {
+  body: { question },
+})
+
+if (error) throw error;
+return data!;
 }
