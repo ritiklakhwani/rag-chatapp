@@ -44,3 +44,9 @@ if (command === 'ingest') {
   const result = await call('ingest', { title: basename(arg), content: await readFile(arg, 'utf8') })
   console.log(result)
 }
+
+if (command === 'chat') {
+  const { answer, sources } = await call('chat', { question: arg })
+  console.log(answer)
+  sources.forEach((s, i) => console.log(`[${i + 1}] ${s.content}`))
+}
