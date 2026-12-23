@@ -1,4 +1,6 @@
 import { createClient, FunctionsHttpError } from "@supabase/supabase-js";
+import { readFile } from 'node:fs/promises'
+import { basename } from 'node:path'
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL,
@@ -35,4 +37,10 @@ if (command === "embed") {
   console.log(
     `${embedding.length} numbers: [${embedding.slice(0, 5).join(", ")}, ...]`,
   );
+}
+
+// a file → chunks saved in the database
+if (command === 'ingest') {
+  const result = await call('ingest', { title: basename(arg), content: await readFile(arg, 'utf8') })
+  console.log(result)
 }
